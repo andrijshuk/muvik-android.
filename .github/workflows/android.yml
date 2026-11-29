@@ -42,7 +42,8 @@ jobs:
 
       - name: Check JavaScript syntax and photo workflow
         run: |
-          awk '/<script>/{p=1;next}/<\\/script>/{p=0}p' muvik-v2/app/src/main/assets/index.html > /tmp/muvik.js
+          awk 'index($0,"<script>"){p=1;next} index($0,"</script>"){p=0} p' muvik-v2/app/src/main/assets/index.html > /tmp/muvik.js
+          test -s /tmp/muvik.js
           node --check /tmp/muvik.js
           grep -q 'function pickFile' muvik-v2/app/src/main/assets/index.html
           grep -q 'function loadCardPhoto' muvik-v2/app/src/main/assets/index.html
