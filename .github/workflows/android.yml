@@ -57,6 +57,7 @@ jobs:
           cd muvik-v2
           gradle clean assembleDebug --no-daemon --stacktrace
           test -s app/build/outputs/apk/debug/app-debug.apk
+          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs app/build/outputs/apk/debug/app-debug.apk
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/vegetables.svg'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/vegetables.webp'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/fruits.svg'
