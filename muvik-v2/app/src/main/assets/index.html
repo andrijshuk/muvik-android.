@@ -100,7 +100,7 @@ function card(o,isCat){let b=document.createElement('button');b.className='card'
   const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=1&gsrsearch='+encodeURIComponent('filetype:bitmap '+term)+'&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json&origin=*';
   fetch(api).then(r=>{if(!r.ok)throw new Error('Commons search failed');return r.json()}).then(j=>{
    const pages=Object.values(j.query?.pages||{});const url=pages[0]?.imageinfo?.[0]?.thumburl||pages[0]?.imageinfo?.[0]?.url;
-   if(url)im.src=url;else categoryFallback();
+   if(url){im.onerror=categoryFallback;im.src=url}else categoryFallback();
   }).catch(categoryFallback);
  };
  im.onerror=searchCommons;
