@@ -28,11 +28,17 @@ jobs:
         run: |
           test -s muvik-v2/app/src/main/assets/index.html
           test -s muvik-v2/app/src/main/assets/images/vegetables.svg
+          test -s muvik-v2/app/src/main/assets/images/vegetables.webp
           test -s muvik-v2/app/src/main/assets/images/fruits.svg
+          test -s muvik-v2/app/src/main/assets/images/fruits.webp
           test -s muvik-v2/app/src/main/assets/images/farm-animals.svg
+          test -s muvik-v2/app/src/main/assets/images/farm-animals.webp
           test -s muvik-v2/app/src/main/assets/images/wild-animals.svg
+          test -s muvik-v2/app/src/main/assets/images/wild-animals.webp
           test -s muvik-v2/app/src/main/assets/images/colors.svg
+          test -s muvik-v2/app/src/main/assets/images/colors.webp
           test -s muvik-v2/app/src/main/assets/images/daily-life.svg
+          test -s muvik-v2/app/src/main/assets/images/daily-life.webp
 
       - name: Build APK from latest Muvik v2 source
         run: |
@@ -40,11 +46,17 @@ jobs:
           gradle clean assembleDebug --no-daemon --stacktrace
           test -s app/build/outputs/apk/debug/app-debug.apk
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/vegetables.svg'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/vegetables.webp'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/fruits.svg'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/fruits.webp'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/farm-animals.svg'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/farm-animals.webp'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/wild-animals.svg'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/wild-animals.webp'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/colors.svg'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/colors.webp'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/daily-life.svg'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/images/daily-life.webp'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
