@@ -96,7 +96,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
    pendingBackup=null;return
   }
   if(code==request){
-   val uris=if(result==Activity.RESULT_OK)WebChromeClient.FileChooserParams.parseResult(result,data) else null
+   val parsed=if(result==Activity.RESULT_OK)WebChromeClient.FileChooserParams.parseResult(result,data) else null
+   val fallback=if(result==Activity.RESULT_OK){data?.clipData?.let{clip->Array(clip.itemCount){i->clip.getItemAt(i).uri}}?:data?.data?.let{arrayOf(it)}}else null
+   val uris=parsed?:fallback
    uris?.forEach{uri->try{contentResolver.takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION)}catch(_:Exception){}}
    chooser?.onReceiveValue(uris)
    chooser=null
