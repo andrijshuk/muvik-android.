@@ -8,6 +8,11 @@
 .categoryCard .pic{height:var(--pich,180px)!important;flex:0 0 var(--pich,180px)!important;width:var(--picw,100%)!important;max-width:100%;margin-left:auto!important;margin-right:auto!important;overflow:hidden!important;border-radius:15px!important}
 .categoryCard .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .card:not(.categoryCard) .pic img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* 2.19: home category captions stay directly below the picture; never stretch the picture button to the full card-height slider */
+.categoryCard{height:auto!important;min-height:0!important;align-self:start!important;flex:0 0 auto!important}
+.categorySlot{align-items:center!important;align-self:start!important}
+.categorySlot .names{margin-top:0!important;flex:0 0 auto!important}
 </style></head><body><div class="top" id="top"></div><main id="content"></main>
 <section class="panel" id="panel">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="back" onclick="closeEdit()">← Назад</button><h2 style="margin:4px 0">Редагування</h2></div>
