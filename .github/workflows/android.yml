@@ -40,6 +40,17 @@ jobs:
           test -s muvik-v2/app/src/main/assets/images/daily-life.svg
           test -s muvik-v2/app/src/main/assets/images/daily-life.webp
 
+      - name: Check JavaScript syntax and photo workflow
+        run: |
+          sed -n '/<script>/,/<\\/script>/p' muvik-v2/app/src/main/assets/index.html | sed '1d;$d' > /tmp/muvik.js
+          node --check /tmp/muvik.js
+          grep -q 'function pickFile' muvik-v2/app/src/main/assets/index.html
+          grep -q 'function loadCardPhoto' muvik-v2/app/src/main/assets/index.html
+          grep -q 'class="filePicker"' muvik-v2/app/src/main/assets/index.html
+          grep -q 'className=.sectionBanner.' muvik-v2/app/src/main/assets/index.html
+          grep -q 'function exportBackup' muvik-v2/app/src/main/assets/index.html
+          grep -q 'function restoreBackup' muvik-v2/app/src/main/assets/index.html
+
       - name: Build APK from latest Muvik v2 source
         run: |
           cd muvik-v2
