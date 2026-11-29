@@ -42,7 +42,7 @@ jobs:
 
       - name: Check JavaScript syntax and photo workflow
         run: |
-          sed -n '/<script>/,/<\\/script>/p' muvik-v2/app/src/main/assets/index.html | sed '1d;$d' > /tmp/muvik.js
+          awk '/<script>/{p=1;next}/<\\/script>/{p=0}p' muvik-v2/app/src/main/assets/index.html > /tmp/muvik.js
           node --check /tmp/muvik.js
           grep -q 'function pickFile' muvik-v2/app/src/main/assets/index.html
           grep -q 'function loadCardPhoto' muvik-v2/app/src/main/assets/index.html
