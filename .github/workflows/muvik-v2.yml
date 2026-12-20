@@ -33,10 +33,10 @@ jobs:
           js=s.split('<script>',1)[1].split('</script>',1)[0]
           Path('/tmp/muvik.js').write_text(js)
           ids=set(re.findall(r'id="([^"]+)"',s))
-          refs=set(re.findall(r"getElementById\\('([^']+)'\\)",s))
+          refs=set(re.findall(r"getElementById\('([^']+)'\)",s))
           assert not refs-ids, f'Missing HTML ids: {refs-ids}'
-          funcs=set(re.findall(r'function\\s+(\\w+)\\s*\\(',s))
-          handlers=set(re.findall(r'onclick="(\\w+)\\(',s))
+          funcs=set(re.findall(r'function\s+(\w+)\s*\(',s))
+          handlers=set(re.findall(r'onclick="(\w+)\(',s))
           missing=handlers-funcs-{'scrollTo','if'}
           assert not missing, f'Missing click handlers: {missing}'
           assert s.lstrip().lower().startswith('<!doctype html>')
