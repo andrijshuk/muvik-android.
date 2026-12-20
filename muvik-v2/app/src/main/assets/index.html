@@ -18,6 +18,11 @@
 .categoryCard{width:100%!important;height:auto!important;min-height:0!important;align-self:start!important}
 .categoryCard .pic{width:100%!important;height:var(--cardh,260px)!important;min-height:0!important;flex:0 0 var(--cardh,260px)!important;max-height:none!important}
 .categoryCard .pic img,.categoryCard .pic video{max-width:var(--picw,100%);height:var(--pich,180px);max-height:100%;object-fit:contain}
+
+/* 2.21: item photos fill the entire card tile instead of leaving an empty strip below the image */
+.card:not(.categoryCard){height:var(--cardh,auto)!important;min-height:0!important}
+.card:not(.categoryCard) .pic{height:100%!important;min-height:0!important;flex:1 1 auto!important;width:100%!important}
+.card:not(.categoryCard) .pic img,.card:not(.categoryCard) .pic video{width:100%!important;height:100%!important;object-fit:contain!important}
 </style></head><body><div class="top" id="top"></div><main id="content"></main>
 <section class="panel" id="panel">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="back" onclick="closeEdit()">← Назад</button><h2 style="margin:4px 0">Редагування</h2></div>
