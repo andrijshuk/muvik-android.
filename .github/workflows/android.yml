@@ -25,6 +25,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Restore persistent Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: muvik-debug-signing-key-v1
+
       - name: Verify latest source and category images
         run: |
           set -euo pipefail
@@ -59,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           cd muvik-v2
-          gradle clean assembleDebug --no-daemon --stacktrace
+          gradle clean assembleDebug --no-daemon --stacktrace -PMUVIK_VERSION_CODE=${{ github.run_number }}
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
           $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK"
