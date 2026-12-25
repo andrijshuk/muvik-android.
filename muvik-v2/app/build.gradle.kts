@@ -3,7 +3,7 @@ android {
  namespace="com.muvik.aac"
  compileSdk=35
  defaultConfig {
-  applicationId="com.muvik.aac"
+  applicationId="com.muvik.aac.migration"
   minSdk=23
   targetSdk=35
   versionCode=(project.findProperty("MUVIK_VERSION_CODE") as String?)?.toInt() ?: 24
