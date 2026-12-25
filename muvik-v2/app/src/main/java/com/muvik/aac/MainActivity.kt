@@ -3,6 +3,10 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
+import android.content.DialogInterface
+import android.hardware.biometrics.BiometricPrompt
+import java.util.concurrent.Executor
 import android.os.Build
 import android.speech.tts.TextToSpeech
 import android.webkit.JavascriptInterface
@@ -106,6 +110,25 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
  }
  override fun onInit(status:Int){ready=status==TextToSpeech.SUCCESS;if(ready)tts?.language=Locale.forLanguageTag("uk-UA")}
  inner class Voice{
+  @JavascriptInterface fun authenticateBiometric(){
+   runOnUiThread{
+    if(Build.VERSION.SDK_INT<28){web.evaluateJavascript("window.onBiometricResult(false)",null);return@runOnUiThread}
+    try{
+     var delivered=false
+     val executor=Executor{command->runOnUiThread{command.run()}}
+     fun finish(ok:Boolean){if(!delivered){delivered=true;web.evaluateJavascript("window.onBiometricResult($ok)",null)}}
+     val prompt=BiometricPrompt.Builder(this@MainActivity)
+      .setTitle("Muvik")
+      .setSubtitle("Підтвердь вхід у редагування")
+      .setNegativeButton("Ввести PIN",executor,DialogInterface.OnClickListener{_,_->finish(false)})
+      .build()
+     prompt.authenticate(CancellationSignal(),executor,object:BiometricPrompt.AuthenticationCallback(){
+      override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult){finish(true)}
+      override fun onAuthenticationError(errorCode:Int,errString:CharSequence){finish(false)}
+     })
+    }catch(e:Exception){web.evaluateJavascript("window.onBiometricResult(false)",null)}
+   }
+  }
   @JavascriptInterface fun speak(text:String,language:String,pitch:String,rate:String,volume:String){
    runOnUiThread{
     val engine=tts?:return@runOnUiThread
