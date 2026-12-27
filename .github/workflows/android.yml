@@ -1,0 +1,90 @@
+name: Build Muvik APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - feature/edit-biometric-unlock
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest Muvik source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare permanent release signing key
+        env:
+          MUVIK_KEYSTORE_BASE64: ${{ secrets.MUVIK_KEYSTORE_BASE64 }}
+          MUVIK_STORE_PASSWORD: ${{ secrets.MUVIK_STORE_PASSWORD }}
+          MUVIK_KEY_ALIAS: ${{ secrets.MUVIK_KEY_ALIAS }}
+          MUVIK_KEY_PASSWORD: ${{ secrets.MUVIK_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$MUVIK_KEYSTORE_BASE64" || { echo "Missing GitHub secret MUVIK_KEYSTORE_BASE64"; exit 1; }
+          test -n "$MUVIK_STORE_PASSWORD" || { echo "Missing GitHub secret MUVIK_STORE_PASSWORD"; exit 1; }
+          test -n "$MUVIK_KEY_ALIAS" || { echo "Missing GitHub secret MUVIK_KEY_ALIAS"; exit 1; }
+          test -n "$MUVIK_KEY_PASSWORD" || { echo "Missing GitHub secret MUVIK_KEY_PASSWORD"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/muvik-signing"
+          printf '%s' "$MUVIK_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/muvik-signing/muvik-release.jks"
+          test -s "$RUNNER_TEMP/muvik-signing/muvik-release.jks"
+          echo "MUVIK_KEYSTORE_PATH=$RUNNER_TEMP/muvik-signing/muvik-release.jks" >> "$GITHUB_ENV"
+          echo "MUVIK_STORE_PASSWORD=$MUVIK_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "MUVIK_KEY_ALIAS=$MUVIK_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "MUVIK_KEY_PASSWORD=$MUVIK_KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Verify source and category images
+        run: |
+          set -euo pipefail
+          test -s muvik-v2/app/src/main/assets/index.html
+          for f in animals.svg fruits.svg vegetables.svg wild-animals.svg colors.svg everyday-life.svg; do test -s "muvik-v2/app/src/main/assets/images/category-covers/$f"; done
+          for f in vegetables.svg vegetables.webp fruits.svg fruits.webp farm-animals.svg farm-animals.webp wild-animals.svg wild-animals.webp colors.svg colors.webp daily-life.svg daily-life.webp; do
+            test -s "muvik-v2/app/src/main/assets/images/$f"
+          done
+
+      - name: Validate image registry and prevent blurry bundled photos
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet Pillow
+          python3 scripts/validate-muvik-images.py
+
+      - name: Check JavaScript syntax and backup workflow
+        run: |
+          set -euo pipefail
+          awk 'index($0,"<script>"){p=1;next} index($0,"</script>"){p=0} p' muvik-v2/app/src/main/assets/index.html > /tmp/muvik.js
+          test -s /tmp/muvik.js
+          node --check /tmp/muvik.js
+          grep -q 'function exportBackup' muvik-v2/app/src/main/assets/index.html
+          grep -q 'function restoreBackup' muvik-v2/app/src/main/assets/index.html
+
+      - name: Build signed release APK
+        run: |
+          set -euo pipefail
+          cd muvik-v2
+          gradle clean assembleRelease --no-daemon --stacktrace -PMUVIK_VERSION_CODE=${{ github.run_number }}
+          APK=app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          SIGNING_INFO="$($ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK")"
+          printf '%s\n' "$SIGNING_INFO"
+          printf '%s\n' "$SIGNING_INFO" | sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' | tr -d ':' | grep -Fiq 'AAC442940BBF3B4A1E00188618EB5E98A59B8B78C1D7D0F40230C233B446F960'
+          unzip -l "$APK" | grep -q 'assets/images/vegetables.svg'
+          unzip -l "$APK" | grep -q 'assets/images/daily-life.webp'
+
+      - name: Upload Muvik APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Muvik-APK
+          path: muvik-v2/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
