@@ -29,7 +29,7 @@
 </style></head><body><div class="top" id="top"></div><main id="content"></main>
 <section class="panel" id="panel">
 <div class="menuLanguageBar" style="display:flex;gap:8px;align-items:center"><select id="menuLanguageSelect" aria-label="Menu language" style="flex:1;min-width:0;padding:12px;border:1px solid #bbc8dc;border-radius:10px;background:#fff"></select><button class="action" style="min-width:104px" type="button" onclick="applyChosenMenuLanguage()">✓ Apply</button></div>
-<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="back" onclick="closeEdit()">← Back</button><h2 style="margin:4px 0">Editing</h2></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="back" onclick="closeEdit()">← Назад</button><h2 style="margin:4px 0">Редагування</h2></div>
 <div class="buttons">
 <div class="menuSection menu-columns wide">🟦 КОЛОНКИ</div>
 <button class="action" onclick="addCat()">➕ Додати колонку</button>
@@ -62,7 +62,7 @@
 <button class="action" onclick="openSetting('voiceBox')">🗣 Вибір голосу</button>
 <button class="action" onclick="changeVolume(-.1)">🔉 Зменшити гучність</button>
 <button class="action" onclick="changeVolume(.1)">🔊 Збільшити гучність</button>
-<button class="action" onclick="testVoice()">▶ Test voice голос</button>
+<button class="action" onclick="testVoice()">▶ Прослухати голос</button>
 
 <div class="menuSection menu-media wide">🎞 ВІДЕО ТА GIF</div>
 <button class="action" onclick="addVideoGif()">➕ Додати відео / GIF</button>
@@ -71,7 +71,7 @@
 <button class="action danger" onclick="delVideoGif()">🗑 Видалити відео / GIF</button>
 
 <div class="menuSection menu-backup wide">💾 РЕЗЕРВНА КОПІЯ</div>
-<button class="action wide" onclick="exportBackup()">💾 Save резервну копію</button>
+<button class="action wide" onclick="exportBackup()">💾 Зберегти резервну копію</button>
 <button class="action wide" onclick="restoreBackup()">📂 Відновити резервну копію</button>
 
 <div class="menuSection menu-security wide">🔐 БЕЗПЕКА</div>
@@ -94,7 +94,7 @@
 <div class="setting sliderBox" id="itemImageHeightBox"><label>Category item image height <output id="itemImageHeightOut">160 px</output></label><input id="itemImageHeight" type="range" min="80" max="1200" value="220" oninput="setVisual('itemImageHeight',this.value)"></div></div>
 <div class="group hidden" id="colorPalette"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h3 style="margin:0">Background colors</h3><button class="action" onclick="hideColors()">✕ Close</button></div><div id="swatches" class="swatches" style="margin-top:10px"></div></div>
 <div class="group hidden" id="voiceSettings"><h3>Voice</h3><div class="setting sliderBox" id="voiceBox"><label>Voice type</label><select id="voice" onchange="data.voice=this.value;save()"><option value="normal">Normal</option><option value="female">Female</option><option value="male">Male</option><option value="child">Child</option><option value="cartoon">Cartoon</option></select></div>
-<div class="voiceBtns"><button onclick="changePitch(.1)">🔊 Higher pitch</button><button onclick="changePitch(-.1)">🔉 Lower pitch</button><button onclick="testVoice()">▶ Test voice</button></div><button class="action wide" style="margin-top:8px" onclick="installVoiceData()">⬇️ Install Android voices</button><div class="setting"><label>Speech rate</label><input id="rate" type="range" min="60" max="140" value="100" oninput="data.rate=+this.value;save()"></div><p class="hint">Ці режими змінюють висоту звучання, але не гарантують справжній чоловічий, жіночий або дитячий тембр. Для нових голосів натисни «Встановити голоси Android», завантаж потрібну мову, а потім вибери її в налаштуваннях синтезу мовлення.</p></div>
+<div class="voiceBtns"><button onclick="changePitch(.1)">🔊 Higher pitch</button><button onclick="changePitch(-.1)">🔉 Lower pitch</button><button onclick="testVoice()">▶ Test voice</button></div><button class="action wide" style="margin-top:8px" onclick="installVoiceData()">⬇️ Install Android voices</button><div class="setting"><label>Speech rate</label><input id="rate" type="range" min="60" max="140" value="100" oninput="data.rate=+this.value;save()"></div><p class="hint">These options change pitch, but do not guarantee a true male, female, or child voice. To add voices, select “Install Android voices”, download the required language, then choose it in Android text-to-speech settings.</p></div>
 <div class="settingsShade" id="settingsModal" onclick="if(event.target===this)closeSettingsModal()"><div class="settingsCard"><h3 id="settingsModalTitle">Settings</h3><div id="settingsModalBody"></div><div class="dialogActions"><button onclick="saveSettingsModal()">Save</button><button onclick="closeSettingsModal()">Close</button></div></div></div>
 </section>
 <input id="file" type="file" accept="image/*,video/*" class="filePicker"><input id="backupFile" type="file" accept="application/json,.json" class="filePicker"><div class="dialogShade" id="editorDialog"><div class="dialogCard"><h3 id="editorTitle">Editing</h3><div id="editorFields"></div><button class="action wide" id="editorPick">Choose photo from gallery</button><button class="action wide hidden" id="editorPosterPick">🖼 Choose thumbnail from gallery</button><div class="dialogPreview" id="editorPreview"></div><div class="dialogActions"><button style="background:#e8efff" onclick="closeEditor()">Cancel</button><button style="background:#16864d;color:white" onclick="saveEditor()">Save</button></div></div></div>
