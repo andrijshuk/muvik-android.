@@ -71,7 +71,7 @@ jobs:
           test -s "$APK"
           SIGNING_INFO="$($ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK")"
           printf '%s\\n' "$SIGNING_INFO"
-          printf '%s\\n' "$SIGNING_INFO" | grep -Fq 'AA:C4:42:94:0B:BF:3B:4A:1E:00:18:86:18:EB:5E:98:A5:9B:8B:78:C1:D7:D0:F4:02:30:C2:33:B4:46:F9:60'
+          printf '%s\n' "$SIGNING_INFO" | grep -Fiq 'AA:C4:42:94:0B:BF:3B:4A:1E:00:18:86:18:EB:5E:98:A5:9B:8B:78:C1:D7:D0:F4:02:30:C2:33:B4:46:F9:60'
           unzip -l "$APK" | grep -q 'assets/images/vegetables.svg'
           unzip -l "$APK" | grep -q 'assets/images/daily-life.webp'
 
