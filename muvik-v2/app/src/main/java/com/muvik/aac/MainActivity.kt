@@ -108,7 +108,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
    chooser=null
   }
  }
- override fun onInit(status:Int){ready=status==TextToSpeech.SUCCESS;if(ready)tts?.language=Locale.forLanguageTag("uk-UA")}
+ override fun onInit(status:Int){ready=status==TextToSpeech.SUCCESS;if(ready)tts?.language=Locale.forLanguageTag("en-US")}
  inner class Voice{
   @JavascriptInterface fun authenticateBiometric(){
    runOnUiThread{
