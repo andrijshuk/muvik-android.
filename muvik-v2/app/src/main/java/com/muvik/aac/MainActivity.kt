@@ -135,7 +135,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     if(!ready||text.isBlank())return@runOnUiThread
     val tag=when(language){"uk"->"uk-UA";"pl"->"pl-PL";"en"->"en-US";"de"->"de-DE";"fr"->"fr-FR";"es"->"es-ES";"it"->"it-IT";"cs"->"cs-CZ";"sk"->"sk-SK";else->language}
     val result=engine.setLanguage(Locale.forLanguageTag(tag))
-    if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED)engine.setLanguage(Locale.getDefault())
+    if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){web.evaluateJavascript("toast('Для цієї мови немає голосу. Встанови її в налаштуваннях синтезу мовлення Android.')",null);return@runOnUiThread}
     engine.setPitch(pitch.toFloatOrNull()?.coerceIn(.5f,2f)?:1f)
     engine.setSpeechRate(rate.toFloatOrNull()?.coerceIn(.6f,1.4f)?:1f)
     val params=Bundle().apply{putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME,volume.toFloatOrNull()?.coerceIn(0f,1f)?:1f)}
