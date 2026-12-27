@@ -321,8 +321,9 @@ function editVideoGif(){mediaItemPicker('replace',x=>openEditor('media',x,false)
 function editMediaPoster(){mediaItemPicker('change thumbnail',x=>pickFile('image/*',(p)=>{x.poster=p;save();render();toast('Thumbnail changed')}))}
 function delVideoGif(){mediaItemPicker('delete',x=>{if(!uiConfirm('Delete the video / GIF from this picture?'))return;x.photo='';x.poster='';x.media='';save();render()})}
 function changeVolume(d){data.volume=Math.max(0,Math.min(1,Math.round(((data.volume??1)+d)*10)/10));save();toast('Volume: '+Math.round(data.volume*100)+'%')}
-function addTopImage(){chooseCategory(c=>{if(c.bannerPhoto)return toast('A header image already exists. Choose Edit to replace it.');let id=c.id;pickFile('image/*',p=>{let target=data.cats.find(x=>x.id===id);if(target){target.bannerPhoto=p;save();render()}})})}
-function editTopImage(){chooseCategory(c=>{if(!c.bannerPhoto)return toast('This category has no header image');let id=c.id;pickFile('image/*',p=>{let target=data.cats.find(x=>x.id===id);if(target){target.bannerPhoto=p;save();render();toast('Header image changed')}})})}
+function selectTopImage(c,successMessage){const id=c.id;pickFile('image/*',(p)=>{if(!p)return;const target=data.cats.find(x=>x.id===id);if(!target)return;target.bannerPhoto=p;save();render();toast(successMessage)})}
+function addTopImage(){chooseCategory(c=>selectTopImage(c,'Header image added'))}
+function editTopImage(){chooseCategory(c=>selectTopImage(c,'Header image saved'))}
 function deleteTopImage(){chooseCategory(c=>{if(!c.bannerPhoto)return toast('This category has no header image');if(!uiConfirm('Delete the header image for this category?'))return;c.bannerPhoto='';save();render();toast('Header image deleted')})}
 function pickCatPhoto(){const current=cur();if(current){const id=current.id;pickFile('image/*',p=>{const target=data.cats.find(x=>x.id===id);if(target){target.photo=p;save();render()}});return}if(!data.cats.length)return toast('No categories');openChoiceModal('Choose column',data.cats.map((cat,i)=>({value:cat.id,label:(i+1)+'. '+menuCategoryLabel(cat)})),id=>{pickFile('image/*',p=>{const target=data.cats.find(x=>x.id===id);if(target){target.photo=p;save();render()}})})}
 function changePitch(delta){data.pitch=Math.max(.5,Math.min(2,Math.round((data.pitch+delta)*10)/10));save();toast('Voice pitch: '+data.pitch.toFixed(1))}
