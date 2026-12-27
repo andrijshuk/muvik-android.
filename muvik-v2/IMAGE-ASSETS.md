@@ -1,41 +1,81 @@
-# Muvik image assets — maintenance guide
+# Muvik image assets — source of truth
 
-This guide is the source of truth for future image additions and replacements. Keep the three image roles separate.
+This file documents the image layout used by the app. Keep image roles separate so a future photo replacement changes only one asset and never resets user data.
 
-## 1. Home/category cover images (bundled defaults)
+## Asset registry
 
-Folder:
-`app/src/main/assets/images/category-covers/`
+The runtime registry is `IMAGE_ASSETS` in `app/src/main/assets/index.html`. It has four independent maps:
 
-Current files:
-- `vegetables.svg` — category id `c0`
-- `fruits.svg` — category id `c1`
-- `animals.svg` — category id `c2`
-- `wild-animals.svg` — category id `c3`
-- `colors.svg` — category id `c4`
-- `everyday-life.svg` — category id `c5`
+- `categoryCovers` — photo shown on the home screen for each category tile.
+- `categoryBanners` — wide photo shown at the top after opening a category.
+- `columnPhotos` — optional bundled fallback image for a category/column tile, keyed by category id.
+- `cardPhotos` — optional bundled fallback image for an individual card, keyed by item id.
 
-The mapping is in `app/src/main/assets/index.html`, in the `bundled` object near startup initialization. To replace one default cover, keep its filename and replace only that SVG. To add a new category, add a uniquely named asset and a category-id mapping. Keep SVGs self-contained (no external fonts, scripts, or network images); use viewBox and preserve a clean image without embedded words because the app renders labels below.
+Use stable IDs (`c0`–`c5` for the six starter categories and the existing item IDs for cards), not translated names. The UI text can change independently of image filenames.
 
-The one-time migration flag `categoryCoversRestoreOriginalV1` has already been applied to existing installations. Do not reset it or add another blanket reset: that could overwrite user-customized category covers. Existing custom cover changes are saved in app data.
+## Folder and filename convention
 
-## 2. Top/hero image inside a category
+All bundled defaults live under `app/src/main/assets/images/`:
 
-This is not the home/category cover. It is the separate `bannerPhoto` property on a category object (`data.cats[].bannerPhoto`). The edit-menu actions are `addTopImage`, `editTopImage`, and `deleteTopImage`; rendering uses the section banner. User-selected images are stored through the app's media storage helper and referenced by their media ID/data reference. Do not replace the category `photo` field when changing a top image.
+```text
+images/
+  category-covers/
+    vegetables.webp
+    fruits.webp
+    animals.webp
+    wild-animals.webp
+    colors.webp
+    everyday-life.webp
+  category-banners/
+    c0.webp
+    c1.webp
+    c2.webp
+    c3.webp
+    c4.webp
+    c5.webp
+  columns/
+    c0.webp
+    c1.webp
+    ...
+  cards/
+    <stable-item-id>.webp
+```
 
-## 3. Individual picture/card images
+The current category cover registry still points to the existing SVG assets until the six verified WebP photos have been committed to the repository. Do not change those paths before the corresponding files exist in the Android assets folder. When replacing a cover, keep the same logical category ID and update only its registry path.
 
-Each item is stored under its category in `data.cats[].items[]`, using the item's `photo` field (plus `media` and `poster` when relevant). Add/replace actions are `addItem` and `editItem`. Media files are handled by `putMedia` / `getPhoto` and the app's IndexedDB media store; the app data stores references. Preserve this distinction and do not write user-added media into the category-cover folder.
+## Which field controls which image
 
-## 4. Safe replacement / build checklist
+| Image shown | Data field / registry | How it is changed |
+|---|---|---|
+| Home category tile | `data.cats[].photo`, fallback `categoryCovers` | Category photo action |
+| Top photo inside a category | `data.cats[].bannerPhoto`, fallback `categoryBanners` | Add/change top image |
+| Optional bundled category/column fallback | `columnPhotos[categoryId]` | Registry only |
+| Individual card photo | `data.cats[].items[].photo`, fallback `cardPhotos[itemId]` | Add/change card photo |
 
-1. Start from the current branch `feature/edit-biometric-unlock` and inspect the latest commit.
-2. Change only the requested image asset(s), unless the user explicitly requests a code change.
-3. For home covers, keep the exact mapped filenames or update the mapping deliberately. For top images and item images, preserve their separate data fields and storage references.
-4. Never run a blanket migration that overwrites existing user images. Never delete or reset localStorage/IndexedDB content.
-5. Check all six bundled SVG files exist and are non-empty; run the existing JavaScript syntax check and release workflow.
-6. Verify the signed APK certificate fingerprint matches the established permanent signing certificate. Never create or substitute a signing key.
-7. Report the exact changed files, commit/build number, and APK only after the workflow and artifact are verified.
+User-selected images are stored as app data/media references and take priority over bundled fallback images. Never replace a user's selected photo just because a new APK contains a new default.
 
-## Important
-The app currently supports user-selected top images and item images at runtime. Bundled category-cover SVGs are the six default home covers. Do not confuse those three roles.
+## Safe replacement rules
+
+1. Start from the latest `feature/edit-biometric-unlock` branch head.
+2. Add the new image file to its role-specific folder and update only the corresponding registry entry.
+3. Keep each role independent. A category cover must not change its top banner or its item photos.
+4. Keep images self-contained and offline; no remote URLs, external fonts, or network dependencies.
+5. Use clean photographs without embedded words; the app renders labels separately.
+6. Do not clear localStorage or IndexedDB, and do not reset user-added photos.
+7. For a bundled category-cover path change, update an existing category's `photo` only when its saved value exactly matches the previous bundled path. Preserve any other value as a user customization.
+8. Validate JavaScript, check every registry path exists, build the signed APK, and verify the permanent signing certificate before sharing the APK.
+
+## Current bundled category covers
+
+- `c0` — `images/category-covers/vegetables.svg`
+- `c1` — `images/category-covers/fruits.svg`
+- `c2` — `images/category-covers/animals.svg`
+- `c3` — `images/category-covers/wild-animals.svg`
+- `c4` — `images/category-covers/colors.svg`
+- `c5` — `images/category-covers/everyday-life.svg`
+
+The six separate WebP photos already stored in the Muvik Library are the intended replacement set. They must be added to the repository before the registry is switched to WebP; this avoids a build that references missing assets.
+
+## Important implementation detail
+
+The app already supports custom top/banner images and individual item photos. The new registry adds clean, independent bundled fallbacks for category covers, optional column photos, and item/card photos. The one-time migration `categoryCoversRestoreOriginalV1` must not be reset or reused to overwrite customized photos.
