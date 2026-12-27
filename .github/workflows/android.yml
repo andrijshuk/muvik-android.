@@ -49,6 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s muvik-v2/app/src/main/assets/index.html
+          for f in animals.webp fruits.webp vegetables.webp wild-animals.webp colors.webp everyday-life.webp; do test -s "muvik-v2/app/src/main/assets/images/category-covers/$f"; done
           for f in vegetables.svg vegetables.webp fruits.svg fruits.webp farm-animals.svg farm-animals.webp wild-animals.svg wild-animals.webp colors.svg colors.webp daily-life.svg daily-life.webp; do
             test -s "muvik-v2/app/src/main/assets/images/$f"
           done
