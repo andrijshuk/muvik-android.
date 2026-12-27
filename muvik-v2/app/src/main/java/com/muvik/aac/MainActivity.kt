@@ -81,7 +81,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
      }catch(second:Exception){
       chooser?.onReceiveValue(null)
       chooser=null
-      web.post{web.evaluateJavascript("toast('Не вдалося відкрити галерею. Спробуй ще раз.')",null)}
+      web.post{web.evaluateJavascript("toast('Could not open the gallery. Please try again.')",null)}
       false
      }
     }
@@ -96,7 +96,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
   super.onActivityResult(code,result,data)
   if(code==backupRequest){
    val uri=if(result==Activity.RESULT_OK)data?.data else null
-   if(uri!=null){try{contentResolver.openOutputStream(uri)?.use{it.write(pendingBackup?:byteArrayOf())};web.evaluateJavascript("toast('Резервну копію збережено')",null)}catch(e:Exception){web.evaluateJavascript("toast('Не вдалося зберегти копію')",null)}}
+   if(uri!=null){try{contentResolver.openOutputStream(uri)?.use{it.write(pendingBackup?:byteArrayOf())};web.evaluateJavascript("toast('Backup saved')",null)}catch(e:Exception){web.evaluateJavascript("toast('Could not save the backup')",null)}}
    pendingBackup=null;return
   }
   if(code==request){
@@ -119,8 +119,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
      fun finish(ok:Boolean){if(!delivered){delivered=true;web.evaluateJavascript("window.onBiometricResult($ok)",null)}}
      val prompt=BiometricPrompt.Builder(this@MainActivity)
       .setTitle("Muvik")
-      .setSubtitle("Підтвердь вхід у редагування")
-      .setNegativeButton("Ввести PIN",executor,DialogInterface.OnClickListener{_,_->finish(false)})
+      .setSubtitle("Confirm access to Edit")
+      .setNegativeButton("Enter PIN",executor,DialogInterface.OnClickListener{_,_->finish(false)})
       .build()
      prompt.authenticate(CancellationSignal(),executor,object:BiometricPrompt.AuthenticationCallback(){
       override fun onAuthenticationSucceeded(result:BiometricPrompt.AuthenticationResult){finish(true)}
@@ -135,7 +135,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
     if(!ready||text.isBlank())return@runOnUiThread
     val tag=when(language){"uk"->"uk-UA";"pl"->"pl-PL";"en"->"en-US";"de"->"de-DE";"fr"->"fr-FR";"es"->"es-ES";"it"->"it-IT";"cs"->"cs-CZ";"sk"->"sk-SK";else->language}
     val result=engine.setLanguage(Locale.forLanguageTag(tag))
-    if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){web.evaluateJavascript("toast('Для цієї мови немає голосу. Встанови її в налаштуваннях синтезу мовлення Android.')",null);return@runOnUiThread}
+    if(result==TextToSpeech.LANG_MISSING_DATA||result==TextToSpeech.LANG_NOT_SUPPORTED){web.evaluateJavascript("toast('No voice is installed for this language. Install it in Android text-to-speech settings.')",null);return@runOnUiThread}
     engine.setPitch(pitch.toFloatOrNull()?.coerceIn(.5f,2f)?:1f)
     engine.setSpeechRate(rate.toFloatOrNull()?.coerceIn(.6f,1.4f)?:1f)
     val params=Bundle().apply{putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME,volume.toFloatOrNull()?.coerceIn(0f,1f)?:1f)}
@@ -143,9 +143,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
    }
   }
   @JavascriptInterface fun saveBackup(encoded:String){
-   try{val bytes=Base64.decode(encoded,Base64.DEFAULT);runOnUiThread{pendingBackup=bytes;val intent=Intent(Intent.ACTION_CREATE_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="application/json";putExtra(Intent.EXTRA_TITLE,"Muvik-backup.json")};startActivityForResult(intent,backupRequest)}}catch(e:Exception){runOnUiThread{web.evaluateJavascript("toast('Не вдалося створити копію')",null)}}
+   try{val bytes=Base64.decode(encoded,Base64.DEFAULT);runOnUiThread{pendingBackup=bytes;val intent=Intent(Intent.ACTION_CREATE_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="application/json";putExtra(Intent.EXTRA_TITLE,"Muvik-backup.json")};startActivityForResult(intent,backupRequest)}}catch(e:Exception){runOnUiThread{web.evaluateJavascript("toast('Could not create the backup')",null)}}
   }
-  @JavascriptInterface fun installVoiceData(){runOnUiThread{try{startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))}catch(e:Exception){web.evaluateJavascript("toast('Відкрий налаштування Android: Синтез мовлення')",null)}}}
+  @JavascriptInterface fun installVoiceData(){runOnUiThread{try{startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))}catch(e:Exception){web.evaluateJavascript("toast('Open Android settings: Text-to-speech')",null)}}}
   @JavascriptInterface fun exitApp(){runOnUiThread{finish()}}
  }
  @Deprecated("Deprecated in Android API")
