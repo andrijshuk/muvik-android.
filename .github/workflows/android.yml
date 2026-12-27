@@ -54,6 +54,12 @@ jobs:
             test -s "muvik-v2/app/src/main/assets/images/$f"
           done
 
+      - name: Validate image registry and prevent blurry bundled photos
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet Pillow
+          python3 scripts/validate-muvik-images.py
+
       - name: Check JavaScript syntax and backup workflow
         run: |
           set -euo pipefail
