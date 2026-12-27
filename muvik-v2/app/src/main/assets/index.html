@@ -154,15 +154,28 @@ uk:{}
 };
 function populateMenuLanguageOptions(){const sel=document.getElementById('menuLanguageSelect');if(!sel)return;const chosen=data.uiLang||'en';sel.replaceChildren();Object.entries(langs).forEach(([code,meta])=>{const op=document.createElement('option');op.value=code;op.textContent=meta[1]+' '+meta[0];sel.append(op)});sel.value=chosen;}
 function applyMenuLanguage(){
- populateMenuLanguageOptions();const sel=document.getElementById('menuLanguageSelect');if(sel)sel.value=data.uiLang||'en';
- const dict=menuTranslations[data.uiLang]||menuTranslations.en;
+ populateMenuLanguageOptions();
+ const sel=document.getElementById('menuLanguageSelect');
+ if(sel)sel.value=data.uiLang||'en';
+ const code=data.uiLang||'en';
+ const dict=menuTranslations[code]||menuTranslations.en;
  const panel=document.getElementById('panel');
  panel.querySelectorAll('button,.menuSection,h2').forEach(el=>{
-  if(!el.dataset.menuOriginal)el.dataset.menuOriginal=el.textContent;
+  if(!Object.prototype.hasOwnProperty.call(el.dataset,'menuOriginal'))el.dataset.menuOriginal=el.textContent;
   const original=el.dataset.menuOriginal.trim();
+  // Always restore the source text first. This prevents Polish/English text
+  // from leaking into Ukrainian or another language after repeated switches.
+  el.textContent=original;
+  if(code==='uk')return;
   if(dict[original])el.textContent=dict[original];
+  else if(menuTranslations.en[original])el.textContent=menuTranslations.en[original];
  });
- document.documentElement.lang=data.uiLang;
+ const applyBtn=panel.querySelector('.menuLanguageBar button');
+ if(applyBtn){
+  if(!Object.prototype.hasOwnProperty.call(applyBtn.dataset,'menuOriginal'))applyBtn.dataset.menuOriginal=applyBtn.textContent;
+  applyBtn.textContent=code==='pl'?'✓ Zastosuj':code==='uk'?'✓ Застосувати':'✓ Apply';
+ }
+ document.documentElement.lang=code;
 }
 function applyChosenMenuLanguage(){
  const sel=document.getElementById('menuLanguageSelect');
@@ -170,7 +183,10 @@ function applyChosenMenuLanguage(){
  data.uiLang=sel.value;
  save();
  applyMenuLanguage();
- toast('Menu language saved');
+ if(data.uiLang==='uk')toast('Мову меню збережено');
+ else if(data.uiLang==='pl')toast('Zapisano język menu');
+ else if(data.uiLang==='en')toast('Menu language saved');
+ else toast('Language saved. This menu is currently shown in English until this language translation is added.');
 }
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Недостатньо місця. Створи резервну копію та звільни пам’ять.')}}
