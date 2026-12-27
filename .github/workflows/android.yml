@@ -26,10 +26,20 @@ jobs:
           gradle-version: '8.9'
 
       - name: Restore persistent Android debug signing key
+        id: signing_key_cache
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
           key: muvik-debug-signing-key-v1
+
+      - name: Require the original Muvik signing key
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.signing_key_cache.outputs.cache-hit }}" != "true" ]; then
+            echo "ERROR: The original Muvik signing-key cache was not restored. Refusing to build an APK with a different key."
+            exit 1
+          fi
+          test -s ~/.android/debug.keystore
 
       - name: Verify latest source and category images
         run: |
@@ -68,7 +78,9 @@ jobs:
           gradle clean assembleDebug --no-daemon --stacktrace -PMUVIK_VERSION_CODE=${{ github.run_number }}
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
-          $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK"
+          SIGNING_INFO="$($ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK")"
+          printf '%s\n' "$SIGNING_INFO"
+          printf '%s\n' "$SIGNING_INFO" | grep -Fq '26:A6:24:E8:CC:28:FA:44:C7:51:A9:15:7D:15:C1:99:F6:FE:24:25:86:B3:E2:5F:8F:21:8C:D1:94:4B:AE:6E'
           unzip -l "$APK" | grep -q 'assets/images/vegetables.svg'
           unzip -l "$APK" | grep -q 'assets/images/daily-life.webp'
 
