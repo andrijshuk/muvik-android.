@@ -139,6 +139,30 @@ if(!data.vegTranslations4){
  save();
 }
 
+
+if(!data.starterTranslations4){
+ const translations={
+  Carrot:{uk:'Морква',ru:'Морковь',pl:'Marchew'},
+  Potato:{uk:'Картопля',ru:'Картофель',pl:'Ziemniak'},
+  Apple:{uk:'Яблуко',ru:'Яблоко',pl:'Jabłko'},
+  Pear:{uk:'Груша',ru:'Груша',pl:'Gruszka'},
+  Dog:{uk:'Собака',ru:'Собака',pl:'Pies'},
+  Cat:{uk:'Кіт',ru:'Кот',pl:'Kot'},
+  Fox:{uk:'Лисиця',ru:'Лиса',pl:'Lis'},
+  Bear:{uk:'Ведмідь',ru:'Медведь',pl:'Niedźwiedź'},
+  Red:{uk:'Червоний',ru:'Красный',pl:'Czerwony'},
+  Blue:{uk:'Синій',ru:'Синий',pl:'Niebieski'},
+  Drink:{uk:'Пити',ru:'Пить',pl:'Pić'},
+  Sleep:{uk:'Спати',ru:'Спать',pl:'Spać'}
+ };
+ data.cats.forEach(cat=>(cat.items||[]).forEach(item=>{
+  const key=item.n?.en;
+  if(translations[key]) item.n={...item.n,...translations[key]};
+ }));
+ data.starterTranslations4=true;
+ save();
+}
+
 // Add a broad starter vocabulary to every section without replacing the user's
 // existing cards. This migration runs once and preserves custom content/settings.
 if(!data.fullStarterPack1){
