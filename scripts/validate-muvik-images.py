@@ -14,7 +14,7 @@ if not HTML.is_file():
     sys.exit("Muvik image validation: index.html is missing")
 
 source = HTML.read_text(encoding="utf-8")
-match = re.search(r"const IMAGE_ASSETS\\s*=\\s*Object\\.freeze\\(\\s*\\{(.*?)\\}\\s*\\);", source, re.S)
+match = re.search(r"IMAGE_ASSETS\s*=\s*Object\.freeze\(\s*\{(.*?)\}\s*\)", source, re.S)
 if not match:
     sys.exit("Muvik image validation: IMAGE_ASSETS registry was not found")
 
@@ -45,6 +45,6 @@ for rel in paths:
             errors.append(f"Unreadable image {rel}: {exc}")
 
 if errors:
-    print("\\n".join("ERROR: " + e for e in errors))
+    print("\n".join("ERROR: " + e for e in errors))
     sys.exit(1)
 print(f"Muvik image validation passed: {len(paths)} registered asset(s); SVG artwork is scalable and registered raster images are at least {MIN_SIDE}px.")
