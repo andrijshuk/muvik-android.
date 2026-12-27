@@ -49,8 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s muvik-v2/app/src/main/assets/index.html
-          for f in animals.svg fruits.svg vegetables.svg wild-animals.svg colors.svg everyday-life.svg; do test -s "muvik-v2/app/src/main/assets/images/category-covers/$f"; done
-          for f in vegetables.svg vegetables.webp fruits.svg fruits.webp farm-animals.svg farm-animals.webp wild-animals.svg wild-animals.webp colors.svg colors.webp daily-life.svg daily-life.webp; do
+          for f in vegetables.webp fruits.webp farm-animals.webp wild-animals.webp colors.webp daily-life.webp; do
             test -s "muvik-v2/app/src/main/assets/images/$f"
           done
 
@@ -79,8 +78,9 @@ jobs:
           SIGNING_INFO="$($ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK")"
           printf '%s\n' "$SIGNING_INFO"
           printf '%s\n' "$SIGNING_INFO" | sed -n 's/.*Signer #1 certificate SHA-256 digest: //p' | tr -d ':' | grep -Fiq 'AAC442940BBF3B4A1E00188618EB5E98A59B8B78C1D7D0F40230C233B446F960'
-          unzip -l "$APK" | grep -q 'assets/images/vegetables.svg'
-          unzip -l "$APK" | grep -q 'assets/images/daily-life.webp'
+          for f in vegetables.webp fruits.webp farm-animals.webp wild-animals.webp colors.webp daily-life.webp; do
+            unzip -l "$APK" | grep -q "assets/images/$f"
+          done
 
       - name: Upload Muvik APK
         uses: actions/upload-artifact@v4
