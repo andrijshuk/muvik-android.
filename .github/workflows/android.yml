@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/edit-biometric-unlock
+      - fix/restore-approved-lists-from-335
 
 jobs:
   build:
