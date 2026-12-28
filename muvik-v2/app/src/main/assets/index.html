@@ -229,7 +229,7 @@ const APPROVED_MUVIK_LISTS_V1 = [
  ['Хочу спати','Chcę spać','I want to sleep','🛏️'],['Хочу в туалет','Chcę do toalety','I need the toilet','🚽'],['Мені боляче','Boli mnie','It hurts','🩹'],['Допоможи мені','Pomóż mi','Help me','🆘'],['Хочу маму','Chcę mamę','I want my mom','👩'],['Хочу тата','Chcę tatę','I want my dad','👨'],['Хочу гуляти','Chcę iść na spacer','I want to go outside','🚶'],['Хочу гратися','Chcę się bawić','I want to play','🧸'],['Мені холодно','Jest mi zimno','I am cold','🥶'],['Мені жарко','Jest mi gorąco','I am hot','🥵'],['Я втомився','Jestem zmęczony','I am tired','😴'],['Я не хочу','Nie chcę','I do not want','🙅'],['Так','Tak','Yes','👍'],['Ні','Nie','No','👎'],['Дай мені','Daj mi','Give me','🤲'],['Ще','Jeszcze','More','➕'],['Досить','Koniec','Enough','✋'],['Обійми мене','Przytul mnie','Hug me','🤗']
  ]}
 ];
-if(!data.approvedMuvikListsV1||!Array.isArray(data.cats)||data.cats.length!==7||APPROVED_MUVIK_LISTS_V1.some(s=>{const x=data.cats.find(c=>c.id===s.id);return !x||!Array.isArray(x.items)||x.items.length!==s.items.length})){
+if(!data.approvedMuvikListsV1||!Array.isArray(data.cats)||data.cats.length!==7||APPROVED_MUVIK_LISTS_V1.some(s=>{const x=data.cats.find(c=>c.id===s.id);return !x||x.n?.uk!==s.n.uk||x.n?.pl!==s.n.pl||x.n?.en!==s.n.en||!Array.isArray(x.items)||x.items.length!==s.items.length||s.items.some((v,i)=>{const item=x.items[i];return !item||item.n?.uk!==v[0]||item.n?.pl!==v[1]||item.n?.en!==v[2]})})){
  const oldCats=Array.isArray(data.cats)?data.cats:[];
  const aliases={'Яблуко':['Apple'],'Груша':['Pear'],'Собака':['Dog'],'Кіт':['Cat'],'Лисиця':['Fox'],'Ведмідь':['Bear'],'Морква':['Carrot'],'Картопля':['Potato'],'Пити':['Drink'],'Спати':['Sleep'],'Червоний':['Red'],'Синій':['Blue']};
  const findOld=(cat,item)=>{
