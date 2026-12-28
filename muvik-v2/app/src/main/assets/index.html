@@ -27,9 +27,9 @@
 /* 2.22: item photo width and height sliders scale the photo inside the full card area */
 .card:not(.categoryCard) .pic img,.card:not(.categoryCard) .pic video{max-width:var(--picw,100%)!important;max-height:var(--pich,1200px)!important}
  .speechLangs{display:flex;flex:1 1 auto;align-items:flex-start;gap:6px;flex-wrap:wrap;min-width:0;max-width:calc(100% - 58px)}.speechLang{padding:10px 11px;border-radius:10px;background:#fff;font-weight:700;white-space:nowrap}.speechLang:nth-child(odd){background:#fff0d8}.speechLang:nth-child(even){background:#e1f6e8}.speechLang.active{outline:3px solid #3986ef}.menuLanguageOptions{display:none;position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:100;padding:7px;background:#fff;border:1px solid #c7d4e8;border-radius:12px;box-shadow:0 8px 24px #17243b33}.menuLanguageOptions.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.menuLanguageOption{padding:11px 8px;text-align:left;border-radius:8px;background:#f1f5ff;font-weight:700}.menuLanguageOption.active{outline:2px solid #3986ef}
-/* Top banner size controls: keep the white frame full-width; scale the photo proportionally inside it. */
+/* Top banner: keep photo at full frame width and independently fit its height. */
 .sectionBanner{width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;}
-.sectionBanner img{width:var(--banner-image-width,100%)!important;height:auto!important;max-height:var(--banner-image-height,160px)!important;object-fit:contain!important;}
+.sectionBanner img{width:100%!important;height:100%!important;max-height:none!important;object-fit:fill!important;}
 </style></head><body><div class="top" id="top"></div><main id="content"></main>
 <section class="panel" id="panel">
 <div class="menuLanguageBar" style="position:relative;display:block"><button class="action wide menuLanguageToggle" id="menuLanguageToggle" type="button" onclick="toggleMenuLanguageOptions()">🌐 Menu language ▾</button><div id="menuLanguageOptions" class="menuLanguageOptions"></div></div>
