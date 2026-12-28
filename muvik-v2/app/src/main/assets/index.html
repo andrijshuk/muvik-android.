@@ -204,6 +204,57 @@ if(!data.illustratedCardsV2){
  data.illustratedCardsV2=true;save();
 }
 
+
+/* Approved Ukrainian AAC vocabulary: seven categories, exact user-selected lists. */
+const APPROVED_MUVIK_LISTS_V1 = [
+ {id:'c0',n:{uk:'Овочі',pl:'Warzywa',en:'Vegetables'},emoji:'🥕',items:[
+ ['Картопля','Ziemniaki','Potato','🥔'],['Цибуля','Cebula','Onion','🧅'],['Буряк','Burak','Beetroot','🫜'],['Морква','Marchew','Carrot','🥕'],['Часник','Czosnek','Garlic','🧄'],['Капуста білокачанна','Kapusta biała','White cabbage','🥬'],['Броколі','Brokuł','Broccoli','🥦'],['Помідор','Pomidor','Tomato','🍅'],['Огірок','Ogórek','Cucumber','🥒'],['Перець червоний','Czerwona papryka','Red pepper','🫑'],['Баклажан','Bakłażan','Eggplant','🍆'],['Редиска','Rzodkiewka','Radish','🔴'],['Кабачок','Cukinia','Zucchini','🥒'],['Гарбуз','Dynia','Pumpkin','🎃'],['Кукурудза','Kukurydza','Corn','🌽'],['Горох','Groszek','Peas','🫛'],['Квасоля стручкова','Fasolka szparagowa','Green beans','🫛'],['Батат','Batat','Sweet potato','🍠'],['Цвітна капуста','Kalafior','Cauliflower','🥦'],['Цибуля-порей','Por','Leek','🥬']
+ ]},
+ {id:'c1',n:{uk:'Фрукти',pl:'Owoce',en:'Fruit'},emoji:'🍎',items:[
+ ['Яблуко','Jabłko','Apple','🍎'],['Банан','Banan','Banana','🍌'],['Мандарин','Mandarynka','Mandarin','🍊'],['Вишня','Wiśnia','Cherry','🍒'],['Виноград','Winogrona','Grapes','🍇'],['Малина','Malina','Raspberry','🍓'],['Груша','Gruszka','Pear','🍐'],['Апельсин','Pomarańcza','Orange','🍊'],['Лимон','Cytryna','Lemon','🍋'],['Слива','Śliwka','Plum','🟣'],['Полуниця','Truskawka','Strawberry','🍓'],['Аґрус','Agrest','Gooseberry','🟢'],['Кавун','Arbuz','Watermelon','🍉'],['Ананас','Ananas','Pineapple','🍍'],['Диня','Melon','Melon','🍈'],['Кокос','Kokos','Coconut','🥥'],['Гранат','Granat','Pomegranate','🔴'],['Хурма','Persymona','Persimmon','🟠'],['Авокадо','Awokado','Avocado','🥑'],['Ківі','Kiwi','Kiwi','🥝']
+ ]},
+ {id:'c2',n:{uk:'Тварини',pl:'Zwierzęta domowe',en:'Animals'},emoji:'🐴',items:[
+ ['Кінь','Koń','Horse','🐴'],['Коза','Koza','Goat','🐐'],['Вівця','Owca','Sheep','🐑'],['Свиня','Świnia','Pig','🐖'],['Курка','Kura','Chicken','🐔'],['Гуска','Gęś','Goose','🪿'],['Качка','Kaczka','Duck','🦆'],['Півень','Kogut','Rooster','🐓'],['Індик','Indyk','Turkey','🦃'],['Голуб','Gołąb','Pigeon','🕊️'],['Акваріумна рибка','Rybka akwariowa','Aquarium fish','🐠'],['Папуга','Papuga','Parrot','🦜'],['Осел','Osioł','Donkey','🫏'],['Бик','Byk','Bull','🐂'],['Павич','Paw','Peacock','🦚']
+ ]},
+ {id:'c4',n:{uk:'Кольори',pl:'Kolory',en:'Colors'},emoji:'🌈',items:[
+ ['Червоний','Czerwony','Red','🔴'],['Помаранчевий','Pomarańczowy','Orange','🟠'],['Жовтий','Żółty','Yellow','🟡'],['Золотий','Złoty','Gold','🟨'],['Зелений','Zielony','Green','🟢'],['Фіолетовий','Fioletowy','Purple','🟣'],['Коричневий','Brązowy','Brown','🟤'],['Білий','Biały','White','⚪'],['Сірий','Szary','Gray','🩶'],['Рожевий','Różowy','Pink','🩷'],['Салатовий','Jasnozielony','Lime green','🟩'],['Блакитний','Jasnoniebieski','Light blue','🩵'],['Синій','Niebieski','Blue','🔵'],['Бежевий','Beżowy','Beige','🟫'],['Чорний','Czarny','Black','⚫'],['Гірчичний','Musztardowy','Mustard','🟨'],['Оливковий','Oliwkowy','Olive','🫒'],['Бірюзовий','Turkusowy','Turquoise','🩵'],['Кремовий','Kremowy','Cream','🤍'],['Срібний','Srebrny','Silver','⚪']
+ ]},
+ {id:'c3',n:{uk:'Дикі тварини',pl:'Dzikie zwierzęta',en:'Wild animals'},emoji:'🦁',items:[
+ ['Лев','Lew','Lion','🦁'],['Слон','Słoń','Elephant','🐘'],['Зебра','Zebra','Zebra','🦓'],['Ведмідь','Niedźwiedź','Bear','🐻'],['Лисиця','Lis','Fox','🦊'],['Олень','Jeleń','Deer','🦌'],['Кабан','Dzik','Wild boar','🐗'],['Білка','Wiewiórka','Squirrel','🐿️'],['Крокодил','Krokodyl','Crocodile','🐊'],['Змія','Wąż','Snake','🐍'],['Дельфін','Delfin','Dolphin','🐬'],['Акула','Rekin','Shark','🦈'],['Жирафа','Żyrafa','Giraffe','🦒'],['Вовк','Wilk','Wolf','🐺'],['Заєць','Zając','Hare','🐇'],['Їжак','Jeż','Hedgehog','🦔'],['Черепаха','Żółw','Turtle','🐢'],['Ящірка','Jaszczurka','Lizard','🦎'],['Орел','Orzeł','Eagle','🦅'],['Мавпа','Małpa','Monkey','🐒']
+ ]},
+ {id:'c5',n:{uk:'Повсякденне життя',pl:'Życie codzienne',en:'Everyday life'},emoji:'🏠',items:[
+ ['Їсти','Jeść','Eat','🍽️'],['Пити','Pić','Drink','🥤'],['Спати','Spać','Sleep','🛏️'],['Чистити зуби','Myć zęby','Brush teeth','🪥'],['Мити руки','Myć ręce','Wash hands','🧼'],['Купатися','Kąpać się','Bathe','🛁'],['Одягатися','Ubierać się','Get dressed','👕'],['Роздягатися','Rozbierać się','Get undressed','🧥'],['Взуватися','Zakładać buty','Put on shoes','👟'],['Гуляти','Spacerować','Go for a walk','🚶'],['Сидіти','Siedzieć','Sit','🪑'],['Малювати','Rysować','Draw','🎨'],['Роззуватися','Zdejmować buty','Take off shoes','🥿'],['Ходити в туалет','Iść do toalety','Go to the toilet','🚽'],['Гратися','Bawić się','Play','🧸'],['Дивитися телевізор','Oglądać telewizję','Watch TV','📺'],['Лежати','Leżeć','Lie down','🛌'],['Мити голову','Myć głowę','Wash hair','🚿'],['Стрибати','Skakać','Jump','🤸'],['Йти до садочку','Iść do przedszkola','Go to kindergarten','🎒']
+ ]},
+ {id:'c6',n:{uk:'Мої потреби',pl:'Moje potrzeby',en:'My needs'},emoji:'❤️',items:[
+ ['Хочу спати','Chcę spać','I want to sleep','🛏️'],['Хочу в туалет','Chcę do toalety','I need the toilet','🚽'],['Мені боляче','Boli mnie','It hurts','🩹'],['Допоможи мені','Pomóż mi','Help me','🆘'],['Хочу маму','Chcę mamę','I want my mom','👩'],['Хочу тата','Chcę tatę','I want my dad','👨'],['Хочу гуляти','Chcę iść na spacer','I want to go outside','🚶'],['Хочу гратися','Chcę się bawić','I want to play','🧸'],['Мені холодно','Jest mi zimno','I am cold','🥶'],['Мені жарко','Jest mi gorąco','I am hot','🥵'],['Я втомився','Jestem zmęczony','I am tired','😴'],['Я не хочу','Nie chcę','I do not want','🙅'],['Так','Tak','Yes','👍'],['Ні','Nie','No','👎'],['Дай мені','Daj mi','Give me','🤲'],['Ще','Jeszcze','More','➕'],['Досить','Koniec','Enough','✋'],['Обійми мене','Przytul mnie','Hug me','🤗']
+ ]}
+];
+if(!data.approvedMuvikListsV1){
+ const oldCats=Array.isArray(data.cats)?data.cats:[];
+ const aliases={'Яблуко':['Apple'],'Груша':['Pear'],'Собака':['Dog'],'Кіт':['Cat'],'Лисиця':['Fox'],'Ведмідь':['Bear'],'Морква':['Carrot'],'Картопля':['Potato'],'Пити':['Drink'],'Спати':['Sleep'],'Червоний':['Red'],'Синій':['Blue']};
+ const findOld=(cat,item)=>{
+  const keys=[item[0],item[1],item[2],...(aliases[item[0]]||[])].map(v=>String(v||'').trim().toLocaleLowerCase());
+  return (cat.items||[]).find(x=>[x.n?.uk,x.n?.pl,x.n?.en].some(v=>keys.includes(String(v||'').trim().toLocaleLowerCase())));
+ };
+ const ordered=[];
+ for(const spec of APPROVED_MUVIK_LISTS_V1){
+  let cat=oldCats.find(c=>c.id===spec.id);
+  if(!cat)cat=oldCats.find(c=>String(c.n?.uk||'').trim()===spec.n.uk||String(c.n?.en||'').trim().toLowerCase()===spec.n.en.toLowerCase());
+  if(!cat)cat={id:spec.id,n:{},items:[],bg:'',bgPhoto:'',photo:'',bannerPhoto:''};
+  cat.n={...(cat.n||{}),...spec.n};
+  cat.emoji=spec.emoji;
+  const previous=cat.items||[];
+  cat.items=spec.items.map((v,i)=>{
+   const old=findOld({items:previous},v);
+   return {...(old||{}),id:old?.id||('approved_'+spec.id+'_'+i),n:{...(old?.n||{}),uk:v[0],pl:v[1],en:v[2]},emoji:v[3],media:old?.media||'image',tile:old?.tile||colors[(ordered.length*7+i)%colors.length],edge:old?.edge||edges[(ordered.length+i)%edges.length]};
+  });
+  ordered.push(cat);
+ }
+ data.cats=ordered;
+ data.approvedMuvikListsV1=true;
+ save();
+}
+
 const menuTranslations={
 en:{
 "🌐 Menu language / Мова меню":"🌐 Menu language","Редагування":"Edit","← Назад":"← Back","🟦 КОЛОНКИ":"🟦 COLUMNS","➕ Додати колонку":"➕ Add column","🖼 Змінити фото колонки":"🖼 Change column photo","✏️ Змінити колонку":"✏️ Edit column","🗑 Видалити колонку":"🗑 Delete column","↔↕ Розмір колонки":"↔↕ Column size","🟩 ФОТО ТА КАРТИНКИ":"🟩 PHOTOS & PICTURES","➕ Додати фото":"➕ Add picture","✏️ Змінити фото":"✏️ Edit picture","🗑 Видалити фото":"🗑 Delete picture","↔↕ Розмір фото":"↔↕ Picture size","🟪 ВЕРХНЄ ФОТО РОЗДІЛУ":"🟪 SECTION HEADER IMAGE","➕ Додати верхнє фото":"➕ Add header image","✏️ Змінити верхнє фото":"✏️ Change header image","🗑 Видалити верхнє фото":"🗑 Delete header image","↔↕ Розмір верхнього фото":"↔↕ Header image size","🟨 МОВИ ТА ФОН":"🟨 LANGUAGES & BACKGROUND","🌐 Додати мову":"🌐 Add speech language","➕ Додати мову озвучення":"➕ Add speech language","➖ Видалити мову озвучення":"➖ Remove speech language","🌐 Видалити мову":"🌐 Remove speech language","📷 Додати фон з галереї":"📷 Choose background photo","🎨 Колір фону":"🎨 Background colour","🟧 СІТКА ТА ГОЛОС":"🟧 GRID & VOICE","▦ Розділів у рядку":"▦ Categories per row","▦ Картинок у рядку":"▦ Pictures per row","🗣 Вибір голосу":"🗣 Choose voice","🔉 Зменшити гучність":"🔉 Lower volume","🔊 Збільшити гучність":"🔊 Increase volume","▶ Прослухати голос":"▶ Test voice","🎞 ВІДЕО ТА GIF":"🎞 VIDEO & GIF","➕ Додати відео / GIF":"➕ Add video / GIF","✏️ Змінити відео / GIF":"✏️ Edit video / GIF","🖼 Змінити обкладинку":"🖼 Change thumbnail","🗑 Видалити відео / GIF":"🗑 Delete video / GIF","💾 РЕЗЕРВНА КОПІЯ":"💾 BACKUP","💾 Зберегти резервну копію":"💾 Save backup","📂 Відновити резервну копію":"📂 Restore backup","🔐 БЕЗПЕКА":"🔐 SECURITY","🔐 Змінити PIN":"🔐 Change PIN","🔓 Зняти PIN":"🔓 Disable PIN","← Повернення":"← Return"},
