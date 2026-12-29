@@ -16,11 +16,15 @@ if not HTML.is_file():
     sys.exit("Muvik image validation: index.html is missing")
 
 source = HTML.read_text(encoding="utf-8")
-match = re.search(r"IMAGE_ASSETS\s*=\s*Object\.freeze\(\s*\{(.*?)\}\s*\)", source, re.S)
-if not match:
+start = source.find("const IMAGE_ASSETS")
+end = source.find(");", start)
+if start < 0 or end < 0:
     sys.exit("Muvik image validation: IMAGE_ASSETS registry was not found")
+registry_source = source[start:end]
+registered = set(re.findall(r"""['"](images/[^'"]+)['"]""", registry_source))
+if not registered:
+    sys.exit("Muvik image validation: no registered image paths were found")
 
-registered = set(re.findall(r"""['"]((?:images/)[^'"]+)['"]""", match.group(1)))
 # Include direct image paths used by starter cards and other runtime code.
 referenced = set(re.findall(r"""['"](images/[^'"]+)['"]""", source))
 errors = []
