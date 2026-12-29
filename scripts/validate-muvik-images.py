@@ -20,9 +20,9 @@ match = re.search(r"IMAGE_ASSETS\\s*=\\s*Object\\.freeze\\(\\s*\\{(.*?)\\}\\s*\\
 if not match:
     sys.exit("Muvik image validation: IMAGE_ASSETS registry was not found")
 
-registered = set(re.findall(r"['\\"]((?:images/)[^'\\"]+)['\\"]", match.group(1)))
+registered = set(re.findall(r"""['"]((?:images/)[^'"]+)['"]""", match.group(1)))
 # Include direct image paths used by starter cards and other runtime code.
-referenced = set(re.findall(r"['\\"](images/[^'\\"]+)['\\"]", source))
+referenced = set(re.findall(r"""['"](images/[^'"]+)['"]""", source))
 errors = []
 warnings = []
 for rel in sorted(registered):
@@ -58,7 +58,7 @@ if IMAGE_ROOT.is_dir():
             warnings.append(f"Unreferenced image candidate (review; do not auto-delete): {rel}")
 
 if errors:
-    print("\n".join("ERROR: " + item for item in errors))
+    print("\\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
 print(f"Muvik image validation passed: {len(registered)} registered asset(s).")
 for warning in warnings:
