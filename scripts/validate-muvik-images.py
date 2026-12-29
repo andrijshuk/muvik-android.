@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate only image assets actually referenced by the Muvik app registry."""
+"""Validate registered Muvik image assets and report unreferenced files safely."""
 from pathlib import Path
 import re
 import sys
@@ -7,20 +7,25 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 ROOT = Path("muvik-v2/app/src/main/assets")
+IMAGE_ROOT = ROOT / "images"
 HTML = ROOT / "index.html"
 MIN_SIDE = 320
+LARGE_IMAGE_BYTES = 1_000_000
 
 if not HTML.is_file():
     sys.exit("Muvik image validation: index.html is missing")
 
 source = HTML.read_text(encoding="utf-8")
-match = re.search(r"IMAGE_ASSETS\s*=\s*Object\.freeze\(\s*\{(.*?)\}\s*\)", source, re.S)
+match = re.search(r"IMAGE_ASSETS\\s*=\\s*Object\\.freeze\\(\\s*\\{(.*?)\\}\\s*\\)", source, re.S)
 if not match:
     sys.exit("Muvik image validation: IMAGE_ASSETS registry was not found")
 
-paths = re.findall(r"['\"]((?:images/)[^'\"]+)['\"]", match.group(1))
+registered = set(re.findall(r"['\\"]((?:images/)[^'\\"]+)['\\"]", match.group(1)))
+# Include direct image paths used by starter cards and other runtime code.
+referenced = set(re.findall(r"['\\"](images/[^'\\"]+)['\\"]", source))
 errors = []
-for rel in paths:
+warnings = []
+for rel in sorted(registered):
     path = ROOT / rel
     if not path.is_file():
         errors.append(f"Missing registered asset: {rel}")
@@ -28,23 +33,33 @@ for rel in paths:
     suffix = path.suffix.lower()
     if suffix == ".svg":
         try:
-            root = ET.parse(path).getroot()
-            if not root.tag.endswith("svg"):
+            svg_root = ET.parse(path).getroot()
+            if not svg_root.tag.endswith("svg"):
                 errors.append(f"Invalid SVG root element: {rel}")
-            if not root.get("viewBox") and not (root.get("width") and root.get("height")):
+            if not svg_root.get("viewBox") and not (svg_root.get("width") and svg_root.get("height")):
                 errors.append(f"SVG has no scalable dimensions or viewBox: {rel}")
         except Exception as exc:
             errors.append(f"Unreadable SVG {rel}: {exc}")
     elif suffix in {".webp", ".jpg", ".jpeg", ".png"}:
         try:
             with Image.open(path) as im:
-                w, h = im.size
-            if min(w, h) < MIN_SIDE:
-                errors.append(f"Registered raster image too small ({w}x{h}; minimum {MIN_SIDE}px): {rel}")
+                width, height = im.size
+            if min(width, height) < MIN_SIDE:
+                errors.append(f"Registered raster image too small ({width}x{height}; minimum {MIN_SIDE}px): {rel}")
+            if path.stat().st_size > LARGE_IMAGE_BYTES:
+                warnings.append(f"Large registered raster ({path.stat().st_size / 1_000_000:.2f} MB): {rel}")
         except Exception as exc:
             errors.append(f"Unreadable image {rel}: {exc}")
 
+if IMAGE_ROOT.is_dir():
+    for path in sorted(p for p in IMAGE_ROOT.rglob("*") if p.is_file()):
+        rel = path.relative_to(ROOT).as_posix()
+        if rel not in referenced:
+            warnings.append(f"Unreferenced image candidate (review; do not auto-delete): {rel}")
+
 if errors:
-    print("\n".join("ERROR: " + e for e in errors))
+    print("\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
-print(f"Muvik image validation passed: {len(paths)} registered asset(s); SVG artwork is scalable and registered raster images are at least {MIN_SIDE}px.")
+print(f"Muvik image validation passed: {len(registered)} registered asset(s).")
+for warning in warnings:
+    print("WARNING: " + warning)

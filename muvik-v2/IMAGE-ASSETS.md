@@ -1,67 +1,69 @@
-# Muvik image assets — source of truth
+# Muvik image assets — current repository map
 
-This document defines the permanent image system. Every image role is independent; replacing one file must never change another role or reset user data.
+This document describes the image files and runtime registry currently present in this branch. It is documentation only: changing or removing an asset must not reset user data or alter another image role.
 
-## Folder structure
+## Current folder structure
 
-All bundled defaults are stored offline in `muvik-v2/app/src/main/assets/images/`:
+All bundled images are stored offline in `muvik-v2/app/src/main/assets/images/`:
 
 ```text
 images/
-  category-covers/       # six home-screen category tiles
-    vegetables.webp
-    fruits.webp
-    animals.webp
-    wild-animals.webp
-    colors.webp
-    everyday-life.webp
-  category-banners/      # wide photo shown inside each opened category
-    c0.webp
-    c1.webp
-    c2.webp
-    c3.webp
-    c4.webp
-    c5.webp
-  columns/               # optional bundled photos for category/column tiles
-    <stable-category-id>.webp
-  cards/                 # optional bundled photos for individual AAC cards
-    <stable-item-id>.webp
+  vegetables.webp
+  fruits.webp
+  farm-animals.webp
+  wild-animals.webp
+  colors.webp
+  daily-life.webp
+  category-covers/
+    file_00000000a35492439212ec7375388556.png
+  top-banners/
+    IMG_20261228_184927.jpg
+    file_0000000009f49210bc642c67593ab1c1.png
+    file_00000000264491f49bf1e40a3fd13216.png
+    file_00000000a4a491f4bb2da92cac837b15.png
+    file_00000000b9a49210baf121c51c46c98b.png
+    file_00000000bfa891f4a37a2529d3e11479.png
+  cards/
+    apple.svg
+    bear.svg
+    bed.svg
+    blue.svg
+    carrot.svg
+    cat.svg
+    dog.svg
+    drink.svg
+    fox.svg
+    pear.svg
+    potato.svg
+    red.svg
+  illustrations.svg
 ```
 
-## Stable IDs and registry
+## Runtime registry
 
-The runtime registry is `IMAGE_ASSETS` in `app/src/main/assets/index.html`. It has four separate maps:
+The source of truth is `IMAGE_ASSETS` in `app/src/main/assets/index.html`.
 
-- `categoryCovers`: home-screen category photo.
-- `categoryBanners`: wide photo at the top after opening a category.
-- `columnPhotos`: bundled fallback for a category/column tile.
-- `cardPhotos`: bundled fallback for an individual card.
+- `categoryCovers`: home-screen category images for IDs `c0`–`c6`. The first six use the six WebP files in the root `images/` folder; `c6` uses the uploaded PNG in `category-covers/`.
+- `categoryBanners`: wide images for IDs `c0`–`c5`, stored in `top-banners/`.
+- `columnPhotos`: currently empty.
+- `cardPhotos`: currently empty. The 12 SVG illustrations in `cards/` are referenced directly by the starter-card definitions rather than through this map.
 
-Use stable IDs, never translated labels: `c0`–`c5` for the six starter categories and the existing item IDs for cards. Changing the Ukrainian, Polish, or English label must not break the image mapping.
+The user-selected category cover and banner are stored separately in app data. Do not merge these roles or overwrite a user's selected image during an update.
 
-## Quality rules (enforced during every APK build)
+## Validation and cleanup rules
 
-- Bundled raster photos must be at least 320 × 320 pixels. Use 640 px or higher for wide banners and detailed photos where possible.
-- Keep original aspect ratio. Do not upscale a small thumbnail and call it a high-quality source.
-- Use WebP or JPEG for photos; SVG is acceptable for simple vector illustrations, not as a substitute for the requested photographs.
-- No words or labels baked into photographs. Captions are rendered separately by the app.
-- Every registry path must exist in the Android assets directory.
-- `scripts/validate-muvik-images.py` runs in the release workflow and rejects missing registry assets or raster images below the minimum dimensions. A failed validation must stop the APK build.
+- Every path in the runtime registry must exist.
+- SVG files must parse and have scalable dimensions or a `viewBox`.
+- Registered raster images must be at least 320 px on their shortest side.
+- The validator also reports unreferenced files as warnings. A warning is only a review candidate; it is not permission to delete the file.
+- Large raster images should be reviewed for WebP/JPEG optimization while preserving visual quality and aspect ratio.
+- Never delete, rename, or replace a photo until its use has been checked and the user has approved the change.
 
-## How to replace or add photos
+## Safe replacement procedure
 
-1. Put the file in the correct role folder using the stable filename above.
-2. Change only the matching entry in the corresponding `IMAGE_ASSETS` map.
-3. For a new category banner, add `cN: 'images/category-banners/cN.webp'` to `categoryBanners`; do not reuse the cover path.
-4. For a category/column fallback, add the category ID to `columnPhotos`.
-5. For an individual card, add its stable item ID to `cardPhotos`.
-6. Run the image validator and build the signed APK.
-7. Inspect the APK contents and confirm the exact image dimensions before sharing it.
+1. Keep the existing stable category IDs and file roles.
+2. Replace only the matching image file or registry entry.
+3. Run `scripts/validate-muvik-images.py`.
+4. Build the signed Release APK and verify its contents and signing certificate.
+5. Confirm that existing user data and locally selected images remain untouched.
 
-## User-selected images and updates
-
-User-selected photos are stored in the app's local media database and take priority over bundled defaults. New APK defaults must never overwrite user-selected images. Do not clear localStorage or IndexedDB, do not reset categories/cards, and do not change the permanent signing key or certificate.
-
-## Current state
-
-The six intended category photographs exist in the Muvik Library as separate 320 × 320 WebP files, but are not yet committed to the repository. The current category cover map still references the legacy SVG illustrations. Do not switch those paths until the six WebP files have actually been added. Category banner, column, and card bundled maps are currently empty; the app already supports user-selected top images and card photos independently.
