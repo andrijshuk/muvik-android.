@@ -16,7 +16,7 @@ if not HTML.is_file():
     sys.exit("Muvik image validation: index.html is missing")
 
 source = HTML.read_text(encoding="utf-8")
-match = re.search(r"IMAGE_ASSETS\\s*=\\s*Object\\.freeze\\(\\s*\\{(.*?)\\}\\s*\\)", source, re.S)
+match = re.search(r"IMAGE_ASSETS\s*=\s*Object\.freeze\(\s*\{(.*?)\}\s*\)", source, re.S)
 if not match:
     sys.exit("Muvik image validation: IMAGE_ASSETS registry was not found")
 
@@ -58,7 +58,7 @@ if IMAGE_ROOT.is_dir():
             warnings.append(f"Unreferenced image candidate (review; do not auto-delete): {rel}")
 
 if errors:
-    print("\\n".join("ERROR: " + item for item in errors))
+    print("\n".join("ERROR: " + item for item in errors))
     sys.exit(1)
 print(f"Muvik image validation passed: {len(registered)} registered asset(s).")
 for warning in warnings:
