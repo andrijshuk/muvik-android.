@@ -10,6 +10,7 @@ ROOT = Path("muvik-v2/app/src/main/assets")
 IMAGE_ROOT = ROOT / "images"
 HTML = ROOT / "index.html"
 MIN_SIDE = 320
+MIN_BANNER_SIDE = 280  # Wide 8:3 banners are intentionally shorter than square card images.
 LARGE_IMAGE_BYTES = 1_000_000
 
 if not HTML.is_file():
@@ -48,8 +49,9 @@ for rel in sorted(registered):
         try:
             with Image.open(path) as im:
                 width, height = im.size
-            if min(width, height) < MIN_SIDE:
-                errors.append(f"Registered raster image too small ({width}x{height}; minimum {MIN_SIDE}px): {rel}")
+            minimum_side = MIN_BANNER_SIDE if rel.startswith("images/top-banners/") else MIN_SIDE
+            if min(width, height) < minimum_side:
+                errors.append(f"Registered raster image too small ({width}x{height}; minimum {minimum_side}px): {rel}")
             if path.stat().st_size > LARGE_IMAGE_BYTES:
                 warnings.append(f"Large registered raster ({path.stat().st_size / 1_000_000:.2f} MB): {rel}")
         except Exception as exc:
