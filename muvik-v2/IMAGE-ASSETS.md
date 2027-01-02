@@ -36,7 +36,6 @@ images/
     pear.svg
     potato.svg
     red.svg
-  illustrations.svg
 ```
 
 ## Runtime registry
@@ -44,7 +43,7 @@ images/
 The source of truth is `IMAGE_ASSETS` in `app/src/main/assets/index.html`.
 
 - `categoryCovers`: home-screen category images for IDs `c0`–`c6`. The first six use the six WebP files in the root `images/` folder; `c6` uses the uploaded PNG in `category-covers/`.
-- `categoryBanners`: wide images for IDs `c0`–`c5`, stored in `top-banners/`.
+- `categoryBanners`: wide images for IDs `c0`–`c6`, stored in `top-banners` (six PNG/JPEG files and one WebP file).
 - `columnPhotos`: currently empty.
 - `cardPhotos`: currently empty. The 12 SVG illustrations in `cards/` are referenced directly by the starter-card definitions rather than through this map.
 
